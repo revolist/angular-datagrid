@@ -7,7 +7,8 @@
     "dev:s": "ng serve demo-standalone",
     "build": "ng build angular-datagrid",
     "watch": "ng build --watch --configuration development",
-    "release": "npm run build && cd ./dist/angular-datagrid && npm publish --public --tag pre-release"
+    "release": "npm run build && cd ./dist/angular-datagrid && npm publish --public --tag pre-release",
+    "check:format": "node scripts/check-formatting.mjs"
   },
   "dependencies": {
     "@revolist/revogrid": "4.32.0",
@@ -26,6 +27,7 @@
     "@angular/platform-browser-dynamic": "^20.0.0",
     "@angular/router": "^20.0.0",
     "ng-packagr": "^20.0.0",
+    "prettier": "^3.3.2",
     "rxjs": "~7.8.1",
     "tslib": "^2.6.3",
     "typescript": "~5.8.0",
