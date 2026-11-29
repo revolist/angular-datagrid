@@ -8,3 +8,5 @@ export * from './lib/editor';
 export * from './lib/renderer';
 
 export * from './lib/component-template';
+
+export * from './lib/grid-controls';

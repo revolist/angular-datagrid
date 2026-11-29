@@ -536,3 +536,22 @@ MIT
 
 See [component templates](./projects/angular-datagrid/component-templates.md) for framework components in
 cells, master details, Kanban cards and Gantt labels. Existing template APIs remain supported.
+
+### Custom grid controls
+
+`GridControlsProvider` supplies its ready grid to descendant controls. Inject `GridControlsScope` in a custom component, read its `grid` property, and subscribe to changes. Unsubscribe when the component is destroyed.
+
+```ts
+import { Component, inject, OnDestroy, signal } from '@angular/core';
+import { GridControlsScope } from '@revolist/angular-datagrid';
+
+@Component({ selector: 'my-control', standalone: true, template: '<button [disabled]="!grid()">My control</button>' })
+export class MyControl implements OnDestroy {
+  private readonly scope = inject(GridControlsScope);
+  readonly grid = signal(this.scope.grid);
+  private readonly unsubscribe = this.scope.subscribe(() => this.grid.set(this.scope.grid));
+  ngOnDestroy() { this.unsubscribe(); }
+}
+```
+
+Place the custom component and grid inside `revo-grid-controls-provider`. Use `GridControl` with a `GridControlMount` callback for imperative controls. Each provider owns one grid, and nested providers are independent.
