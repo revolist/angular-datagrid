@@ -4,8 +4,13 @@ import { installDom, until } from "./scope-dom.mjs";
 
 const window = installDom();
 await import("@angular/compiler");
-const { Component, ElementRef, inject, provideZonelessChangeDetection } =
-  await import("@angular/core");
+const {
+  Component,
+  ElementRef,
+  inject,
+  provideZonelessChangeDetection,
+  signal,
+} = await import("@angular/core");
 const { TestBed } = await import("@angular/core/testing");
 const { BrowserTestingModule, platformBrowserTesting } = await import(
   "@angular/platform-browser/testing"
@@ -33,8 +38,8 @@ test("projected scopes isolate nested grids and survive replacement", async () =
   Component({ selector: "scope-probe", standalone: true, template: "" })(Probe);
 
   class Host {
-    key = 1;
-    override = undefined;
+    key = signal(1);
+    override = signal(undefined);
     mount = (target, grid, signal) => {
       mounts.push(grid);
       target.append(document.createElement("revo-grid"));
@@ -50,9 +55,9 @@ test("projected scopes isolate nested grids and survive replacement", async () =
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
     template: `<revo-grid-controls-provider>
       <scope-probe id="outer-probe" />
-      <revo-grid-control [mount]="mount" [grid]="override" />
-      @if (key === 1) { <revo-grid id="outer" /> }
-      @if (key === 2) { <revo-grid id="outer" /> }
+      <revo-grid-control [mount]="mount" [grid]="override()" />
+      @if (key() === 1) { <revo-grid id="outer" /> }
+      @if (key() === 2) { <revo-grid id="outer" /> }
       <revo-grid-controls-provider>
         <scope-probe id="inner-probe" />
         <revo-grid id="inner" />
@@ -79,23 +84,23 @@ test("projected scopes isolate nested grids and survive replacement", async () =
     first.initialize();
     await until(() => assert.deepEqual(mounts, [first]));
     assert.equal(observed.get("outer-probe"), first);
-    fixture.componentInstance.override = first;
+    fixture.componentInstance.override.set(first);
     fixture.detectChanges();
     assert.deepEqual(mounts, [first]);
-    fixture.componentInstance.override = null;
+    fixture.componentInstance.override.set(null);
     fixture.detectChanges();
     await until(() => assert.deepEqual(releases, [first]));
-    fixture.componentInstance.override = undefined;
+    fixture.componentInstance.override.set(undefined);
     fixture.detectChanges();
     await until(() => assert.deepEqual(mounts, [first, first]));
-    fixture.componentInstance.key = 2;
+    fixture.componentInstance.key.set(2);
     fixture.detectChanges();
     const second = host.querySelector("#outer");
     assert.notEqual(second, first);
     await until(() => assert.equal(observed.get("outer-probe"), null));
     second.initialize();
     await until(() => assert.equal(mounts.at(-1), second));
-    fixture.componentInstance.key = 0;
+    fixture.componentInstance.key.set(0);
     fixture.detectChanges();
     await until(() => assert.equal(observed.get("outer-probe"), null));
     assert.deepEqual(releases, [first, first, second]);

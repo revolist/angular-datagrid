@@ -6,16 +6,16 @@ import {
   Input,
   Optional,
   PLATFORM_ID,
-} from "@angular/core";
-import { isPlatformBrowser } from "@angular/common";
+} from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import type {
   AfterContentInit,
   AfterViewInit,
   OnChanges,
   OnDestroy,
-} from "@angular/core";
-import { mountGridControl, observeScopedGrid } from "@revolist/revogrid";
-import type { GridControlMount } from "@revolist/revogrid";
+} from '@angular/core';
+import { mountGridControl, observeScopedGrid } from '@revolist/revogrid';
+import type { GridControlMount } from '@revolist/revogrid';
 
 /** Angular dependency-injection bridge for the framework-neutral Core scope. */
 @Injectable()
@@ -65,11 +65,11 @@ export class GridControlsScope implements OnDestroy {
 
 /** Supplies the current projected grid to controls in this scope. */
 @Component({
-  selector: "revo-grid-controls-provider",
+  selector: 'revo-grid-controls-provider',
   standalone: true,
-  template: "<ng-content></ng-content>",
+  template: '<ng-content></ng-content>',
   providers: [GridControlsScope],
-  host: { style: "display:contents" },
+  host: { style: 'display:contents' },
 })
 export class GridControlsProvider implements AfterContentInit, OnDestroy {
   private dispose?: () => void;
@@ -97,10 +97,10 @@ export class GridControlsProvider implements AfterContentInit, OnDestroy {
 
 /** Mount a custom control for the current grid. */
 @Component({
-  selector: "revo-grid-control",
+  selector: 'revo-grid-control',
   standalone: true,
-  template: "",
-  host: { style: "display:block" },
+  template: '',
+  host: { style: 'display:block' },
 })
 export class GridControl implements AfterViewInit, OnChanges, OnDestroy {
   @Input() grid: HTMLRevoGridElement | null | undefined;
