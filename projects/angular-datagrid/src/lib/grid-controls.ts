@@ -1,80 +1,64 @@
 import {
   Component,
-  ContentChildren,
   ElementRef,
-  HostListener,
   Inject,
   Injectable,
   Input,
   Optional,
   PLATFORM_ID,
-  QueryList,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RevoGrid } from './components';
 import type {
   AfterContentInit,
   AfterViewInit,
   OnChanges,
   OnDestroy,
 } from '@angular/core';
-import { mountGridControl } from '@revolist/revogrid';
+import { mountGridControl, observeScopedGrid } from '@revolist/revogrid';
 import type { GridControlMount } from '@revolist/revogrid';
 
+/** Angular dependency-injection bridge for the framework-neutral Core scope. */
 @Injectable()
 export class GridControlsScope implements OnDestroy {
-  grid: HTMLRevoGridElement | null = null;
-  private candidates: HTMLRevoGridElement[] = [];
-  private ready = new WeakSet<HTMLRevoGridElement>();
-  private listeners = new Set<() => void>();
+  private current: HTMLRevoGridElement | null = null;
+  private readonly listeners = new Set<() => void>();
   private destroyed = false;
 
-  setCandidates(grids: HTMLRevoGridElement[]): void {
-    if (this.destroyed) {
-      return;
-    }
-    this.candidates = grids;
-    this.reconcile();
+  get grid(): HTMLRevoGridElement | null {
+    return this.current;
   }
 
-  markReady(grid: HTMLRevoGridElement): void {
-    if (this.destroyed) {
+  /** @internal Publish the grid selected by the Core observer. */
+  setGrid(grid: HTMLRevoGridElement | null): void {
+    if (this.destroyed || this.current === grid) {
       return;
     }
-    this.ready.add(grid);
-    this.reconcile();
+    this.current = grid;
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   subscribe(listener: () => void): () => void {
+    if (this.destroyed) {
+      return () => {};
+    }
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    this.candidates = [];
-    this.setGrid(null);
-    this.listeners.clear();
-  }
-
-  private reconcile(): void {
-    if (this.candidates.length > 1) {
-      this.setGrid(null);
-      throw new Error(
-        'A grid controls scope supports only one grid; use a separate provider for each grid.',
-      );
-    }
-    const selected = this.candidates[0];
-    this.setGrid(selected && this.ready.has(selected) ? selected : null);
-  }
-
-  private setGrid(grid: HTMLRevoGridElement | null): void {
-    if (this.grid === grid) {
-      return;
-    }
-    this.grid = grid;
-    for (const listener of this.listeners) {
-      listener();
+    const hadGrid = this.current !== null;
+    this.current = null;
+    try {
+      if (hadGrid) {
+        for (const listener of this.listeners) {
+          listener();
+        }
+      }
+    } finally {
+      this.listeners.clear();
     }
   }
 }
@@ -88,65 +72,26 @@ export class GridControlsScope implements OnDestroy {
   host: { style: 'display:contents' },
 })
 export class GridControlsProvider implements AfterContentInit, OnDestroy {
-  @ContentChildren(RevoGrid, { descendants: true, read: ElementRef })
-  private grids!: QueryList<ElementRef<HTMLRevoGridElement>>;
-  private subscription?: { unsubscribe(): void };
-  private candidates = new Set<HTMLRevoGridElement>();
-  private destroyed = false;
+  private dispose?: () => void;
+
   constructor(
     @Inject(ElementRef) private readonly host: ElementRef<HTMLElement>,
     @Inject(GridControlsScope) private readonly scope: GridControlsScope,
     @Inject(PLATFORM_ID) private readonly platform: object,
   ) {}
-  ngAfterContentInit(): void {
-    if (!isPlatformBrowser(this.platform)) {
-      return;
-    }
-    this.updateCandidates();
-    this.subscription = this.grids.changes.subscribe(() =>
-      this.updateCandidates(),
-    );
-  }
 
-  @HostListener('aftergridinit', ['$event']) onGridReady(event: Event): void {
-    const grid = event.target as HTMLRevoGridElement | null;
-    if (grid && this.owns(grid)) {
-      this.scope.markReady(grid);
+  ngAfterContentInit(): void {
+    if (isPlatformBrowser(this.platform)) {
+      this.dispose = observeScopedGrid(this.host.nativeElement, grid =>
+        this.scope.setGrid(grid),
+      );
     }
   }
 
   ngOnDestroy(): void {
-    this.destroyed = true;
-    this.subscription?.unsubscribe();
-    this.candidates.clear();
-  }
-
-  private owns(grid: HTMLRevoGridElement): boolean {
-    return (
-      grid.closest(
-        'revo-grid-controls-provider,[data-rv-grid-controls-scope]',
-      ) === this.host.nativeElement
-    );
-  }
-
-  private updateCandidates(): void {
-    const grids = this.grids
-      .toArray()
-      .map((ref) => ref.nativeElement)
-      .filter((grid) => this.owns(grid));
-    this.candidates = new Set(grids);
-    this.scope.setCandidates(grids);
-    for (const grid of grids) {
-      // Lazy Stencil grids expose this public lifecycle promise after upgrade.
-      // It covers an event that fired before content discovery.
-      if (typeof grid.componentOnReady === 'function') {
-        void grid.componentOnReady().then(() => {
-          if (!this.destroyed && this.candidates.has(grid) && this.owns(grid)) {
-            this.scope.markReady(grid);
-          }
-        });
-      }
-    }
+    const dispose = this.dispose;
+    this.dispose = undefined;
+    dispose?.();
   }
 }
 
@@ -162,7 +107,10 @@ export class GridControl implements AfterViewInit, OnChanges, OnDestroy {
   @Input() mount?: GridControlMount;
   private dispose?: () => void;
   private unsubscribe?: () => void;
+  private currentGrid?: HTMLRevoGridElement;
+  private currentMount?: GridControlMount;
   private ready = false;
+
   constructor(
     @Inject(ElementRef) private readonly host: ElementRef<HTMLElement>,
     @Inject(PLATFORM_ID) private readonly platform: object,
@@ -170,6 +118,7 @@ export class GridControl implements AfterViewInit, OnChanges, OnDestroy {
     @Inject(GridControlsScope)
     private readonly scope: GridControlsScope | null = null,
   ) {}
+
   ngAfterViewInit(): void {
     this.ready = isPlatformBrowser(this.platform);
     if (this.ready) {
@@ -178,8 +127,8 @@ export class GridControl implements AfterViewInit, OnChanges, OnDestroy {
           this.update();
         }
       });
+      this.update();
     }
-    this.update();
   }
 
   ngOnChanges(): void {
@@ -189,23 +138,33 @@ export class GridControl implements AfterViewInit, OnChanges, OnDestroy {
   ngOnDestroy(): void {
     this.ready = false;
     this.unsubscribe?.();
-    this.dispose?.();
+    this.unsubscribe = undefined;
+    this.release();
+  }
+
+  private release(): void {
+    const dispose = this.dispose;
     this.dispose = undefined;
+    this.currentGrid = undefined;
+    this.currentMount = undefined;
+    dispose?.();
   }
 
   private update(): void {
     if (!this.ready) {
       return;
     }
-    this.dispose?.();
-    this.dispose = undefined;
-    const grid = this.grid === undefined ? this.scope?.grid : this.grid;
-    if (grid && this.mount) {
-      this.dispose = mountGridControl(
-        this.host.nativeElement,
-        grid,
-        this.mount,
-      );
+    const grid =
+      (this.grid === undefined ? this.scope?.grid : this.grid) ?? undefined;
+    const mount = this.mount;
+    if (grid === this.currentGrid && mount === this.currentMount) {
+      return;
+    }
+    this.release();
+    if (grid && mount) {
+      this.dispose = mountGridControl(this.host.nativeElement, grid, mount);
+      this.currentGrid = grid;
+      this.currentMount = mount;
     }
   }
 }
