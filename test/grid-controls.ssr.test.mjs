@@ -8,7 +8,10 @@ import {
   provideZonelessChangeDetection,
 } from "@angular/core";
 import { bootstrapApplication } from "@angular/platform-browser";
-import { renderApplication, provideServerRendering } from "@angular/platform-server";
+import {
+  renderApplication,
+  provideServerRendering,
+} from "@angular/platform-server";
 import {
   GridControl,
   GridControlsProvider,
