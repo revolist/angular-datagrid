@@ -1,7 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ColumnDataSchemaModel } from 'angular-datagrid';
 
-
 @Component({
   selector: 'app-cell',
   standalone: true,

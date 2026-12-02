@@ -4,7 +4,8 @@ import { type EditorType } from 'angular-datagrid';
 @Component({
   selector: 'app-editor',
   standalone: true,
-  template: '<button #myDiv (click)="testClick()">{{ props.val }} close!</button>',
+  template:
+    '<button #myDiv (click)="testClick()">{{ props.val }} close!</button>',
 })
 export class EditorComponent {
   @ViewChild('myDiv') myDivElement!: ElementRef;
@@ -14,7 +15,7 @@ export class EditorComponent {
     console.log('componentDidRender', this.props);
     console.log(this.myDivElement.nativeElement); // Access the native element
   }
-  
+
   testClick() {
     this.props.close();
   }

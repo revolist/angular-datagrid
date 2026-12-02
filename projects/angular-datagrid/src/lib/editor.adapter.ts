@@ -1,6 +1,16 @@
-import type { EditCell, ColumnDataSchemaModel, HyperFunc, VNode, EditorBase } from '@revolist/revogrid';
+import type {
+  EditCell,
+  ColumnDataSchemaModel,
+  HyperFunc,
+  VNode,
+  EditorBase,
+} from '@revolist/revogrid';
 import { Injector, Type } from '@angular/core';
-import { TemplateConstructor, RenderedComponent, AngularElement } from './renderer';
+import {
+  TemplateConstructor,
+  RenderedComponent,
+  AngularElement,
+} from './renderer';
 /**
  * Data passed to editor
  */
@@ -10,7 +20,7 @@ export type EditorType = {
   close: (focusNext?: boolean) => void;
 } & Partial<EditCell>;
 
-export class EditorAdapter implements EditorBase  {
+export class EditorAdapter implements EditorBase {
   public element: AngularElement | null = null;
   public editCell?: EditCell;
   private renderedComponent: RenderedComponent<any> | null = null;
@@ -35,8 +45,8 @@ export class EditorAdapter implements EditorBase  {
   render(h: HyperFunc<VNode>) {
     return h('span', {
       key: `${this.column.prop}-${this.editCell?.rowIndex || 0}`,
-      ref: (el: AngularElement) => 
-        this.renderedComponent = TemplateConstructor(
+      ref: (el: AngularElement) =>
+        (this.renderedComponent = TemplateConstructor(
           el,
           this.EditorComponent,
           {
@@ -46,7 +56,7 @@ export class EditorAdapter implements EditorBase  {
             close: this.close,
           },
           this.injector,
-        ),
-      });
+        )),
+    });
   }
 }

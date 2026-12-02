@@ -1,43 +1,43 @@
-import assert from "node:assert/strict";
-import { test } from "node:test";
-import "@angular/compiler";
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import '@angular/compiler';
 import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
   provideZonelessChangeDetection,
-} from "@angular/core";
-import { bootstrapApplication } from "@angular/platform-browser";
+} from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
 import {
   renderApplication,
   provideServerRendering,
-} from "@angular/platform-server";
+} from '@angular/platform-server';
 import {
   GridControl,
   GridControlsProvider,
   GridControlsScope,
-} from "../dist/angular-datagrid/fesm2022/revolist-angular-datagrid.mjs";
+} from '../dist/angular-datagrid/fesm2022/revolist-angular-datagrid.mjs';
 
-test("scope and controls render on the server without a DOM", async () => {
-  assert.equal(typeof window, "undefined");
-  assert.equal(typeof document, "undefined");
+test('scope and controls render on the server without a DOM', async () => {
+  assert.equal(typeof window, 'undefined');
+  assert.equal(typeof document, 'undefined');
   class Probe {
     constructor() {
       assert.equal(inject(GridControlsScope).grid, null);
     }
   }
   Component({
-    selector: "scope-probe",
+    selector: 'scope-probe',
     standalone: true,
-    template: "waiting",
+    template: 'waiting',
   })(Probe);
   class Host {
     mount = () => {
-      throw new Error("Mounted during SSR");
+      throw new Error('Mounted during SSR');
     };
   }
   Component({
-    selector: "test-root",
+    selector: 'test-root',
     standalone: true,
     imports: [GridControlsProvider, GridControl, Probe],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -58,7 +58,7 @@ test("scope and controls render on the server without a DOM", async () => {
         },
         context,
       ),
-    { document: "<test-root></test-root>" },
+    { document: '<test-root></test-root>' },
   );
   assert.match(html, /revo-grid-controls-provider/);
   assert.match(html, /waiting/);

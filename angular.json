@@ -28,10 +28,7 @@
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
             "tsConfig": "projects/angular-datagrid/tsconfig.spec.json",
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ]
+            "polyfills": ["zone.js", "zone.js/testing"]
           }
         }
       }
@@ -59,17 +56,13 @@
             "outputPath": "dist/demo",
             "index": "projects/demo/src/index.html",
             "browser": "projects/demo/src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
+            "polyfills": ["zone.js"],
             "tsConfig": "projects/demo/tsconfig.app.json",
             "assets": [
               "projects/demo/src/favicon.ico",
               "projects/demo/src/assets"
             ],
-            "styles": [
-              "projects/demo/src/styles.css"
-            ],
+            "styles": ["projects/demo/src/styles.css"],
             "scripts": []
           },
           "configurations": {
@@ -117,18 +110,13 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
+            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "projects/demo/tsconfig.spec.json",
             "assets": [
               "projects/demo/src/favicon.ico",
               "projects/demo/src/assets"
             ],
-            "styles": [
-              "projects/demo/src/styles.css"
-            ],
+            "styles": ["projects/demo/src/styles.css"],
             "scripts": []
           }
         }
@@ -151,18 +139,14 @@
             "outputPath": "dist/demo-standalone",
             "index": "projects/demo-standalone/src/index.html",
             "browser": "projects/demo-standalone/src/main.ts",
-            "polyfills": [
-              "zone.js"
-            ],
+            "polyfills": ["zone.js"],
             "tsConfig": "projects/demo-standalone/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               "projects/demo-standalone/src/favicon.ico",
               "projects/demo-standalone/src/assets"
             ],
-            "styles": [
-              "projects/demo-standalone/src/styles.scss"
-            ],
+            "styles": ["projects/demo-standalone/src/styles.scss"],
             "scripts": []
           },
           "configurations": {
@@ -210,19 +194,14 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
+            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "projects/demo-standalone/tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
             "assets": [
               "projects/demo-standalone/src/favicon.ico",
               "projects/demo-standalone/src/assets"
             ],
-            "styles": [
-              "projects/demo-standalone/src/styles.scss"
-            ],
+            "styles": ["projects/demo-standalone/src/styles.scss"],
             "scripts": []
           }
         }
