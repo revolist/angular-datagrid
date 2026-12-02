@@ -15,7 +15,9 @@ import { EditorComponent } from './editor.component';
   standalone: true,
   imports: [RevoGrid, RouterOutlet],
   template: `
-    <div style="display: flex; flex-direction: column; gap: 20px; padding: 20px;">
+    <div
+      style="display: flex; flex-direction: column; gap: 20px; padding: 20px;"
+    >
       <h2>Direct RevoGrid Component</h2>
       <revo-grid
         key="app-root"
@@ -24,9 +26,9 @@ import { EditorComponent } from './editor.component';
         [columns]="columns"
         [source]="source()"
         [editors]="editors"
-         theme="material"
+        theme="material"
       ></revo-grid>
-      
+
       <h2>RevoGrid Component via Router Outlet</h2>
       <router-outlet></router-outlet>
     </div>

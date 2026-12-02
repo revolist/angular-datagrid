@@ -33,10 +33,12 @@ export class AppComponent {
   plugins = [AppPlugin];
 
   constructor() {
-    this.source.set(Array.from({ length: 100 }, (_, i) => ({
-      name: (i + 1).toString(),
-      details: `Item ${i + 1}`,
-    })));
+    this.source.set(
+      Array.from({ length: 100 }, (_, i) => ({
+        name: (i + 1).toString(),
+        details: `Item ${i + 1}`,
+      })),
+    );
     const MY_EDITOR = 'custom-editor';
     this.columns = [
       {

@@ -5,8 +5,8 @@ import { GridRouteComponent } from './grid-route.component';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter([
-      { 
-        path: 'grid', 
+      {
+        path: 'grid',
         component: GridRouteComponent,
         // Removed resolver - using isReady flag in component instead
       },
