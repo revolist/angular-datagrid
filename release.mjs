@@ -20,18 +20,16 @@ if (!newVersion) {
 }
 
 function updateDependencyVersion(packageJson, type, dependencyName, version) {
-    // Update dependency version
-    if (packageJson[type] && packageJson[type][dependencyName]) {
-      packageJson[type][dependencyName] = version;
-      console.log(
-        chalk.green(
-          `Updated dependency ${dependencyName} to version ${version} in ${packageJson.name}`,
-        ),
-      );
-    }
+  // Update dependency version
+  if (packageJson[type] && packageJson[type][dependencyName]) {
+    packageJson[type][dependencyName] = version;
+    console.log(
+      chalk.green(
+        `Updated dependency ${dependencyName} to version ${version} in ${packageJson.name}`,
+      ),
+    );
+  }
 }
-
-
 
 function updatePackageJsonVersion(packageDir, version) {
   const packageJsonPath = path.join(packageDir, 'package.json');
@@ -39,9 +37,24 @@ function updatePackageJsonVersion(packageDir, version) {
   if (fs.existsSync(packageJsonPath)) {
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
     packageJson.version = version;
-    updateDependencyVersion(packageJson, 'dependencies', dependencyName, version);
-    updateDependencyVersion(packageJson, 'devDependencies', dependencyName, version);
-    updateDependencyVersion(packageJson, 'peerDependencies', dependencyName, version);
+    updateDependencyVersion(
+      packageJson,
+      'dependencies',
+      dependencyName,
+      version,
+    );
+    updateDependencyVersion(
+      packageJson,
+      'devDependencies',
+      dependencyName,
+      version,
+    );
+    updateDependencyVersion(
+      packageJson,
+      'peerDependencies',
+      dependencyName,
+      version,
+    );
 
     fs.writeFileSync(
       packageJsonPath,
@@ -58,7 +71,10 @@ function updatePackageJsonVersion(packageDir, version) {
 function main() {
   const fullPath = path.resolve(__dirname);
   updatePackageJsonVersion(fullPath, newVersion);
-  updatePackageJsonVersion(path.join(fullPath, 'projects/angular-datagrid'), newVersion);
+  updatePackageJsonVersion(
+    path.join(fullPath, 'projects/angular-datagrid'),
+    newVersion,
+  );
 
   console.log(chalk.blue('Version update complete.'));
 }

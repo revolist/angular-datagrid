@@ -9,7 +9,6 @@ import { type EditorType } from 'angular-datagrid';
 export class EditorComponent {
   @Input() props!: EditorType;
 
-  
   testClick() {
     this.props.close();
   }

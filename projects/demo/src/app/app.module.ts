@@ -5,11 +5,8 @@ import { AppComponent } from './app.component';
 
 @NgModule({
   declarations: [],
-  imports: [
-    BrowserModule,
-    AppComponent,
-  ],
+  imports: [BrowserModule, AppComponent],
   providers: [],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
-export class AppModule { }
+export class AppModule {}

@@ -4,11 +4,6 @@
   "lib": {
     "entryFile": "src/public-api.ts"
   },
-  "allowedNonPeerDependencies": [
-    "@stencil/core",
-    "@revolist/revogrid"
-  ],
-  "assets": [
-    "component-templates.md"
-  ]
+  "allowedNonPeerDependencies": ["@stencil/core", "@revolist/revogrid"],
+  "assets": ["component-templates.md"]
 }
